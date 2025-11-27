@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Cloud Computing Quiz</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #4facfe, #00f2fe);
+      padding: 20px;
+      margin: 0;
+    }
+
+    h1 {
+      text-align: center;
+      color: #fff;
+      margin-bottom: 20px;
+    }
+
+    .quiz-container {
+      max-width: 1000px;
+      margin: auto;
+      background: #ffffff;
+      padding: 25px;
+      border-radius: 15px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    }
+
+    .question {
+      margin-bottom: 20px;
+      padding: 15px;
+      border-radius: 10px;
+      background: #f1f9ff;
+    }
+
+    .question p {
+      margin: 0 0 10px;
+      font-weight: bold;
+    }
+
+    .options label {
+      display: block;
+      margin: 6px 0;
+      cursor: pointer;
+      padding: 6px 10px;
+      border-radius: 5px;
+      transition: 0.3s;
+    }
+
+    .options label:hover {
+      background: #e0f0ff;
+    }
+
+    .correct {
+      color: green;
+      font-weight: bold;
+    }
+
+    .wrong {
+      color: red;
+      font-weight: bold;
+    }
+
+    .hidden { display: none; }
+
+    button {
+      padding: 12px 25px;
+      border: none;
+      background: linear-gradient(135deg, #36d1dc, #5b86e5);
+      color: white;
+      border-radius: 25px;
+      font-size: 16px;
+      cursor: pointer;
+      margin-top: 15px;
+    }
+
+    button:hover {
+      opacity: 0.9;
+    }
+
+    .result {
+      font-size: 20px;
+      margin-top: 25px;
+      background: #eaffea;
+      padding: 15px;
+      border-radius: 10px;
+    }
+
+    .start-screen {
+      text-align: center;
+    }
+
+    input[type=text] {
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      width: 220px;
+      font-size: 15px;
+    }
+  </style>
+</head>
+<body>
+
+<h1>☁ Cloud Computing Mega Quiz</h1>
+
+<div class="quiz-container">
+  <div id="startScreen" class="start-screen">
+    <h3>Enter Your Name to Start</h3>
+    <input type="text" id="username" placeholder="Your Name" required />
+    <br><br>
+    <button onclick="startQuiz()">Start Exam</button>
+  </div>
+
+  <form id="quizForm" class="hidden">
+    <div id="questions"></div>
+    <button type="button" onclick="submitQuiz()">Submit Answers</button>
+  </form>
+
+  <div id="result" class="result"></div>
+</div>
+
+<script>
+const quizData = [
+  {q:"What does High Availability primarily ensure?", options:["Faster billing","System uptime","Data encryption","Reduced storage"], ans:1},
+  {q:"A system designed to recover quickly from failures relates to:", options:["Predictability","Reliability","Scalability","Elasticity"], ans:1},
+  {q:"Which is an example of an unplanned outage?", options:["Scheduled maintenance","Software update","Power failure","Version upgrade"], ans:2},
+  {q:"Availability is best described as:", options:["Ability to scale resources","Ability to prevent hacking","Ability to be accessible when needed","Ability to forecast cost"], ans:2},
+  {q:"Which improves system reliability?", options:["Single server design","Multi-region deployment","Manual scaling","No backup strategy"], ans:1},
+  {q:"Scalability refers to:", options:["Security mechanisms","Expanding storage only","Adjusting resources based on demand","System encryption"], ans:2},
+  {q:"Adding more servers to meet demand is called:", options:["Vertical scaling","Horizontal scaling","Encryption","Compression"], ans:1},
+  {q:"Increasing CPU and RAM of a single server is:", options:["Horizontal scaling","Elastic scaling","Vertical scaling","Auto healing"], ans:2},
+  {q:"Elasticity differs from scalability because it:", options:["Is manual","Happens automatically","Is limited","Is offline"], ans:1},
+  {q:"Autoscaling is mainly used for:", options:["Monitoring users","Adjusting DNS","Dynamic resource control","Encrypting data"], ans:2},
+  {q:"Predictability mainly helps with:", options:["Unexpected failures","Future cost estimation","User authentication","Backup recovery"], ans:1},
+  {q:"Which gives confidence in stable performance?", options:["Security","Predictability","Governance","Scalability"], ans:1},
+  {q:"Pricing calculators help in:", options:["Encryption","Cost prediction","Firewall setup","Backup strategy"], ans:1},
+  {q:"Cost management tools allow you to:", options:["Block user access","Control spending","Migrate data","Compress storage"], ans:1},
+  {q:"Which is NOT a benefit of predictability?", options:["Stable cost","Budget planning","Random billing","Performance consistency"], ans:2},
+  {q:"Security in cloud is considered:", options:["Optional","Shared responsibility","Only provider’s job","Only customer’s job"], ans:1},
+  {q:"Which protects against massive traffic attacks?", options:["Firewall","DDoS Protection","Backup","Load balancer"], ans:1},
+  {q:"Encryption ensures:", options:["Faster browsing","Protected data","More users","System updates"], ans:1},
+  {q:"Role Based Access Control helps with:", options:["Resource creation","Permission management","Data compression","System updates"], ans:1},
+  {q:"Azure Security Center is used for:", options:["Monitoring threats","Creating templates","Scaling servers","Billing optimization"], ans:0},
+  {q:"Governance primarily focuses on:", options:["User interface design","Policy enforcement","System programming","Hardware upgrades"], ans:1},
+  {q:"Which ensures compliance with GDPR?", options:["Scalability","Governance","Elasticity","Reliability"], ans:1},
+  {q:"Azure Policy is used for:", options:["Cost calculation","Setting rules","Encrypting data","Server monitoring"], ans:1},
+  {q:"Soft delete helps in:", options:["Permanent file removal","Temporary retention after deletion","Faster performance","Increasing storage"], ans:1},
+  {q:"Governance ensures:", options:["Random resource use","Policy-controlled environment","Unlimited spending","Open access"], ans:1},
+  {q:"Manageability refers to:", options:["Cloud security only","Ease of managing cloud resources","File encryption","Performance testing"], ans:1},
+  {q:"Which is part of Management IN the Cloud?", options:["ARM template","Azure Portal","Autoscaling","Load testing"], ans:1},
+  {q:"Which is part of Management OF the Cloud?", options:["CLI","PowerShell","Templates","User login"], ans:2},
+  {q:"Which tool provides visual control of Azure?", options:["API","Azure CLI","Azure Portal","Terraform"], ans:2},
+  {q:"Autoscaling improves:", options:["Storage format","Resource efficiency","File size","User passwords"], ans:1},
+  {q:"Which concept minimizes downtime?", options:["High Availability","Predictability","Governance","Encryption"], ans:0},
+  {q:"Which prevents sudden performance drops?", options:["Reliability","Security","Elasticity","Billing"], ans:2},
+  {q:"Which ensures role-based permissions?", options:["RBAC","DNS","CDN","VM Scaling"], ans:0},
+  {q:"Which allows infrastructure creation via code?", options:["ARM Templates","Azure Monitor","Firewall","SQL Server"], ans:0},
+  {q:"Which term refers to rule-based cloud control?", options:["Governance","Availability","Predictability","Elasticity"], ans:0},
+  {q:"Your website crashes due to sudden traffic. What is missing?", options:["Elasticity","Governance","Encryption","Predictability"], ans:0},
+  {q:"Unexpected high cloud bill relates to lack of:", options:["Scalability","Predictability","Security","Reliability"], ans:1},
+  {q:"Data stolen due to weak access control means:", options:["Poor scalability","Weak security","No governance","High availability"], ans:1},
+  {q:"Policies blocking unsafe resource creation relate to:", options:["Security","Manageability","Governance","Reliability"], ans:2},
+  {q:"Which improves cost efficiency automatically?", options:["Manual configuration","Auto scaling","Backup strategy","VPN"], ans:1},
+  {q:"Which is NOT part of cloud manageability?", options:["Monitoring","Automation","Manual paper approval","Alerts"], ans:2},
+  {q:"Which ensures continual service operation?", options:["Availability","Governance","Predictability","Encryption"], ans:0},
+  {q:"Which controls cloud operations using rules?", options:["Manageability","Governance","Reliability","Elasticity"], ans:1},
+  {q:"Which tool monitors health and performance?", options:["Azure Monitor","ARM","Blueprint","Entra ID"], ans:0},
+  {q:"Which strategy handles disaster recovery?", options:["Scaling","Backup & replication","Encryption","Compression"], ans:1},
+  {q:"Which benefit allows future cost planning?", options:["Reliability","Predictability","Governance","Scalability"], ans:1},
+  {q:"Which ensures even distribution of traffic?", options:["Load Balancer","Firewall","RBAC","Encryption"], ans:0},
+  {q:"Which increases resources without manual effort?", options:["Vertical scaling","Horizontal scaling","Auto elasticity","Manual provisioning"], ans:2},
+  {q:"Which improves user experience during peak traffic?", options:["Poor governance","Elasticity","Static hosting","No monitoring"], ans:1},
+  {q:"Which combines automation + monitoring + scalability?", options:["Predictability","Manageability","Security","Governance"], ans:1}
+];
+
+function startQuiz() {
+  const name = document.getElementById('username').value.trim();
+  if (!name) { alert('Please enter your name'); return; }
+
+  localStorage.setItem("quizUser", name);
+  localStorage.setItem("quizStartTime", new Date().toLocaleString());
+
+  document.getElementById('startScreen').classList.add('hidden');
+  document.getElementById('quizForm').classList.remove('hidden');
+  loadQuestions();
+}
+
+function loadQuestions(){
+  const container = document.getElementById('questions');
+  container.innerHTML = '';
+
+  quizData.forEach((item, index) => {
+    let html = `<div class="question"><p>Q${index+1}. ${item.q}</p><div class="options">`;
+    item.options.forEach((opt,i)=>{
+      html += `<label><input type="radio" name="q${index}" value="${i}"> ${opt}</label>`;
+    });
+    html += `</div><div id="feedback${index}"></div></div>`;
+    container.innerHTML += html;
+  });
+}
+
+function submitQuiz(){
+  let score = 0;
+
+  quizData.forEach((item,index)=>{
+    const selected = document.querySelector(`input[name=q${index}]:checked`);
+    const feedback = document.getElementById(`feedback${index}`);
+
+    if(selected){
+      if(parseInt(selected.value) === item.ans){
+        score++;
+        feedback.textContent = "✔ Correct";
+        feedback.className = "correct";
+      } else {
+        feedback.textContent = "✖ Wrong";
+        feedback.className = "wrong";
+      }
+    } else {
+      feedback.textContent = "✖ Not Answered";
+      feedback.className = "wrong";
+    }
+  });
+
+  const user = localStorage.getItem("quizUser");
+  const time = localStorage.getItem("quizStartTime");
+
+  document.getElementById('result').innerHTML = `
+    <b>Name:</b> ${user}<br>
+    <b>Date & Time:</b> ${time}<br>
+    <b>Score:</b> ${score} / ${quizData.length}
+  `;
+}
+</script>
+
+</body>
+</html>
